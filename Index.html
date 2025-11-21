@@ -1,0 +1,367 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PlayStation Gift Card Shop - Tienda de Tarjetas de Regalo</title>
+    <!-- Carga de Tailwind CSS para el estilo -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Estilos personalizados para un look más "PlayStation" y adaptabilidad */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0d1117; /* Fondo oscuro */
+        }
+        /* Color azul característico de PlayStation */
+        .ps-blue {
+            background-color: #0070d1;
+        }
+        .ps-blue:hover {
+            background-color: #005bb5;
+        }
+        /* Animación de carga */
+        .loading-spinner {
+            border-top-color: #0070d1;
+            border-left-color: #0070d1;
+            animation: spin 1s ease-in-out infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        /* Estilo para el Modal Overlay */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.85); /* Fondo oscuro transparente */
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+    </style>
+</head>
+<body class="text-gray-100 min-h-screen flex flex-col">
+
+    <!-- Encabezado (Header) -->
+    <header class="bg-gray-800 shadow-xl p-4 sticky top-0 z-10">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-3xl font-extrabold text-white flex items-center">
+                <svg class="w-8 h-8 mr-2 text-blue-500" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17.93c-2.32-.43-4.32-1.89-5.59-3.95l1.69-1.07c.92 1.51 2.5 2.56 4.31 2.76v2.26zm-2-5.46V4.07c2.32.43 4.32 1.89 5.59 3.95l-1.69 1.07c-.92-1.51-2.5-2.56-4.31-2.76v-2.26zm-5.74 2.21l-1.07-1.69c1.51-.92 2.56-2.5 2.76-4.31H4.07c-.43 2.32-1.89 4.32-3.95 5.59l1.07 1.69c1.51-.92 2.56-2.5 2.76-4.31zM19.93 11H22c-.43 2.32-1.89 4.32-3.95 5.59l-1.07-1.69c1.51-.92 2.56-2.5 2.76-4.31z"/>
+                </svg>
+                PS Card Shop
+            </h1>
+            <nav>
+                <a href="#products" class="text-gray-300 hover:text-ps-blue transition duration-200 mr-4">Productos</a>
+                <a href="#contact" class="text-gray-300 hover:text-ps-blue transition duration-200">Contacto</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Contenido Principal -->
+    <main class="flex-grow container mx-auto p-4 md:p-8">
+
+        <!-- Sección de Administración de Tasa de Cambio -->
+        <section class="bg-gray-700 p-4 md:p-6 rounded-xl shadow-inner mb-6">
+            <h3 class="text-xl font-bold text-red-300 mb-3">Panel de Administración de Tasa (Solo para uso del Vendedor)</h3>
+            <div class="flex flex-col sm:flex-row items-center space-y-3 sm:space-y-0 sm:space-x-4">
+                <label for="rateInput" class="text-white font-medium whitespace-nowrap">Tasa de Cambio (USD a Bs.):</label>
+                <input type="number" id="rateInput" placeholder="Ej: 36.50" step="0.01" class="w-full sm:w-40 p-2 rounded-lg bg-gray-800 border border-gray-600 text-yellow-300 focus:border-blue-500 focus:ring-blue-500">
+                <button id="updateRateButton" class="ps-blue text-white font-bold py-2 px-4 rounded-lg transition duration-300 w-full sm:w-auto hover:bg-blue-600">
+                    Actualizar Precios
+                </button>
+            </div>
+            <p id="currentRateDisplay" class="mt-2 text-sm text-gray-300">Tasa actual: 36.50 Bs. por 1 USD.</p>
+        </section>
+        <!-- Fin de la Sección de Administración -->
+
+        <!-- Sección de Héroe/Banner -->
+        <section class="mb-12 bg-gray-900 rounded-xl shadow-2xl p-6 md:p-12 text-center" style="background-image: url('https://placehold.co/1200x300/1e293b/ffffff?text=La+Tienda+de+Tarjetas+PS+Definitiva'); background-size: cover; background-position: center;">
+            <div class="bg-black bg-opacity-60 p-6 rounded-lg">
+                <h2 class="text-4xl md:text-5xl font-extrabold mb-4 text-white">¡El Regalo Perfecto para Gamers!</h2>
+                <p class="text-xl text-gray-300 mb-6">Obtén tus tarjetas de regalo de PlayStation Network de forma rápida y segura. ¡Códigos digitales al instante!</p>
+                <a href="#products" class="ps-blue text-white font-bold py-3 px-8 rounded-full shadow-lg transition duration-300 transform hover:scale-105 inline-block">Ver Tarjetas Disponibles</a>
+            </div>
+        </section>
+
+        <!-- Sección de Productos -->
+        <section id="products" class="mb-12">
+            <h2 class="text-3xl font-bold mb-8 text-center text-ps-blue">Nuestras Tarjetas de Regalo</h2>
+
+            <div id="product-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Las tarjetas de productos se renderizarán aquí -->
+            </div>
+
+            <!-- Contenedor del Mensaje/Alerta (reemplaza alert()) -->
+            <div id="message-container" class="mt-8 hidden p-4 rounded-lg text-white font-semibold text-center shadow-lg transition duration-500"></div>
+
+        </section>
+
+        <!-- Sección de Cómo Funciona -->
+        <section class="bg-gray-800 rounded-xl p-6 md:p-10 shadow-2xl">
+            <h2 class="text-3xl font-bold mb-6 text-center text-ps-blue">¿Cómo Funciona?</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+                <div class="p-4 bg-gray-700 rounded-lg transform transition duration-300 hover:scale-105 shadow-md">
+                    <span class="text-5xl text-blue-400">1</span>
+                    <h3 class="text-xl font-semibold my-3">Selecciona el Monto</h3>
+                    <p class="text-gray-400">Elige la tarjeta de $10, $25, $50 o $100 USD que mejor se adapte a tus necesidades.</p>
+                </div>
+                <div class="p-4 bg-gray-700 rounded-lg transform transition duration-300 hover:scale-105 shadow-md">
+                    <span class="text-5xl text-blue-400">2</span>
+                    <h3 class="text-xl font-semibold my-3">Paga de Forma Segura</h3>
+                    <p class="text-gray-400">Completa tu compra a través de nuestro proceso de pago seguro (simulado aquí).</p>
+                </div>
+                <div class="p-4 bg-gray-700 rounded-lg transform transition duration-300 hover:scale-105 shadow-md">
+                    <span class="text-5xl text-blue-400">3</span>
+                    <h3 class="text-xl font-semibold my-3">Recibe el Código</h3>
+                    <p class="text-gray-400">El código digital se te envía de inmediato al finalizar la compra.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Pie de Página (Footer) - Sección de Contacto Personalizada -->
+    <footer id="contact" class="bg-gray-900 mt-12 p-6 text-center text-gray-400 border-t border-gray-700">
+        <div class="container mx-auto">
+            <p>&copy; 2025 PS Card Shop. Todos los derechos reservados.</p>
+            
+            <!-- Datos Personales del Vendedor -->
+            <div class="mt-4 border-t border-gray-700 pt-4">
+                <p class="text-lg font-bold text-white mb-2">Contacto Directo (Tus Datos)</p>
+                <p class="text-md text-gray-300">Vendedor: <span class="text-blue-400 font-semibold">Carlos Chirinos</span></p>
+                <p class="text-md">WhatsApp: 
+                    <!-- Se mantiene este número como ejemplo, el de pago se actualiza en el JS -->
+                    <a href="https://wa.me/584125017809" target="_blank" class="text-green-400 hover:underline transition">
+                        +58 412 501-7809
+                    </a>
+                </p>
+            </div>
+            <!-- Fin de Datos Personales -->
+            
+            <div class="flex justify-center space-x-4 mt-3">
+                <a href="#" class="hover:text-ps-blue transition">Política de Privacidad</a>
+                <span class="text-gray-600">|</span>
+                <a href="#" class="hover:text-ps-blue transition">Términos de Servicio</a>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- Modal de Pago (Oculto por defecto) -->
+    <div id="payment-modal" class="modal-overlay hidden">
+        <div class="bg-gray-800 p-6 md:p-10 rounded-xl shadow-2xl w-11/12 max-w-lg transform transition-all duration-300 scale-100 border border-blue-500">
+            <h2 class="text-3xl font-extrabold text-blue-400 mb-4 text-center">Detalles de Pago</h2>
+            <p class="text-gray-300 mb-6 text-center">Por favor, realiza el pago y envía el comprobante por WhatsApp.</p>
+
+            <!-- Resumen de Compra -->
+            <div class="bg-gray-700 p-4 rounded-lg mb-6">
+                <p class="text-lg font-semibold text-white">Artículo:</p>
+                <p id="modal-product-name" class="text-xl text-gray-300 mb-3"></p>
+                
+                <hr class="border-gray-600 my-2">
+
+                <p class="text-lg font-semibold text-white">Monto a Pagar:</p>
+                <p id="modal-total-amount" class="text-3xl font-extrabold text-yellow-300"></p>
+                <p id="modal-amount-usd" class="text-md text-green-400">(Equivalente a <span id="modal-usd-value"></span> USD)</p>
+            </div>
+
+            <!-- Datos de Pago Móvil -->
+            <div class="bg-gray-900 p-4 rounded-lg border border-gray-600">
+                <h3 class="text-xl font-bold text-white mb-3 text-center">Datos para Pago Móvil</h3>
+                
+                <div class="space-y-2 text-left">
+                    <p class="text-md text-gray-300">
+                        <span class="font-bold text-white">Banco:</span> 
+                        <span class="text-blue-300">Banco Nacional de Crédito (BNC)</span> 
+                    </p>
+                    <p class="text-md text-gray-300">
+                        <span class="font-bold text-white">C.I. / RIF:</span> 
+                        <span class="text-blue-300">V-31.135.413</span> 
+                    </p>
+                    <p class="text-md text-gray-300">
+                        <span class="font-bold text-white">Teléfono:</span> 
+                        <span class="text-blue-300">0412-501-7809</span>
+                    </p>
+                    <p class="text-md text-gray-300">
+                        <span class="font-bold text-white">Nombre:</span> 
+                        <span class="text-blue-300">Carlos Chirinos</span> 
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Botón para reportar pago por WhatsApp -->
+            <button 
+                onclick="reportPaymentAndClose()"
+                class="mt-6 w-full bg-green-600 text-white font-bold py-3 rounded-lg transition duration-300 hover:bg-green-500"
+            >
+                Reportar Pago por WhatsApp
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Tasa de cambio (USD a Bolívar Digital - Bs.). Inicialmente 36.5, pero se sobrescribe con el valor del input.
+        let exchangeRateBs = 36.5; 
+        
+        // Datos del vendedor para el link de WhatsApp (Usar formato internacional sin '+', solo dígitos)
+        // El número de Pago Móvil es el mismo que el de WhatsApp
+        const VENDOR_WHATSAPP_NUMBER = "584125017809"; 
+        
+        // Global variable to store current purchase details
+        let currentPurchaseDetails = null;
+
+        // Array de productos disponibles
+        const products = [
+            { id: 10, amount: 10, priceUsd: 10.50, image: 'https://placehold.co/400x250/0070d1/ffffff?text=$10+PSN+Card' },
+            { id: 25, amount: 25, priceUsd: 25.50, image: 'https://placehold.co/400x250/0070d1/ffffff?text=$25+PSN+Card' },
+            { id: 50, amount: 50, priceUsd: 50.50, image: 'https://placehold.co/400x250/0070d1/ffffff?text=$50+PSN+Card' },
+            { id: 100, amount: 100, priceUsd: 100.50, image: 'https://placehold.co/400x250/0070d1/ffffff?text=$100+PSN+Card' },
+        ];
+
+        const productList = document.getElementById('product-list');
+        const messageContainer = document.getElementById('message-container');
+        const rateInput = document.getElementById('rateInput');
+        const updateRateButton = document.getElementById('updateRateButton');
+        const currentRateDisplay = document.getElementById('currentRateDisplay');
+        const paymentModal = document.getElementById('payment-modal');
+
+        // Función para mostrar mensajes temporales
+        function showMessage(message, isError = false) {
+            messageContainer.textContent = message;
+            messageContainer.className = `mt-8 p-4 rounded-lg text-white font-semibold text-center shadow-lg transition duration-500 block ${isError ? 'bg-red-600' : 'bg-green-600'}`;
+
+            // Ocultar el mensaje después de 5 segundos
+            setTimeout(() => {
+                messageContainer.classList.add('hidden');
+            }, 5000);
+        }
+
+        // Función para actualizar la tasa de cambio desde el panel de administración
+        function updateExchangeRate() {
+            const newRate = parseFloat(rateInput.value);
+            
+            if (isNaN(newRate) || newRate <= 0) {
+                showMessage('Error: Por favor, introduce una tasa de cambio válida (mayor que cero).', true);
+                return;
+            }
+            
+            exchangeRateBs = newRate;
+            currentRateDisplay.textContent = `Tasa actual: ${exchangeRateBs.toFixed(2)} Bs. por 1 USD.`;
+            showMessage(`Tasa de cambio actualizada a ${exchangeRateBs.toFixed(2)} Bs. Los precios se han refrescado.`, false);
+            
+            // Volver a renderizar los productos con el nuevo precio
+            renderProducts();
+        }
+
+        // Renderiza las tarjetas de productos
+        function renderProducts() {
+            productList.innerHTML = products.map(product => {
+                // Cálculo del precio en Bolívares
+                const priceBs = (product.priceUsd * exchangeRateBs).toFixed(2);
+                
+                return `
+                <div class="product-card bg-gray-800 p-6 rounded-xl shadow-lg hover:shadow-2xl transition duration-300 transform hover:scale-[1.02]">
+                    <img 
+                        src="${product.image}" 
+                        alt="Tarjeta de Regalo PlayStation de $${product.amount} USD" 
+                        class="w-full h-auto rounded-lg mb-4 object-cover border-2 border-blue-500"
+                        onerror="this.onerror=null; this.src='https://placehold.co/400x250/0070d1/ffffff?text=PSN+Card+$${product.amount}'"
+                    >
+                    <h3 class="text-2xl font-bold text-white mb-2">$${product.amount} USD</h3>
+                    <p class="text-gray-400 mb-4">Código digital instantáneo de PlayStation Network.</p>
+                    
+                    <!-- Mostrar precios en USD y BS. -->
+                    <p class="text-lg font-extrabold text-green-400 mb-1">USD: $${product.priceUsd.toFixed(2)}</p>
+                    <p class="text-lg font-extrabold text-yellow-300 mb-4">BS: ${priceBs} Bs.</p>
+
+                    <button 
+                        onclick="purchaseProduct(${product.id})"
+                        class="ps-blue text-white w-full font-bold py-3 rounded-lg transition duration-300 transform hover:scale-95"
+                    >
+                        Comprar Ahora
+                    </button>
+                </div>
+                `;
+            }).join('');
+        }
+
+        // Función para abrir el modal de pago
+        function purchaseProduct(productId) {
+            const product = products.find(p => p.id === productId);
+
+            if (!product) {
+                showMessage('Error: Producto no encontrado.', true);
+                return;
+            }
+            
+            const priceBs = (product.priceUsd * exchangeRateBs).toFixed(2);
+            
+            // 1. Mostrar mensaje de inicio
+            showMessage(`Has seleccionado la tarjeta de $${product.amount}. Revisa el modal para ver los datos de Pago Móvil.`, false);
+
+            // 2. Llenar los datos en el modal
+            document.getElementById('modal-product-name').textContent = `Tarjeta PSN $${product.amount} USD`;
+            document.getElementById('modal-total-amount').textContent = `${priceBs} Bs.`;
+            document.getElementById('modal-usd-value').textContent = `$${product.priceUsd.toFixed(2)}`;
+            
+            // 3. Almacenar los detalles de la compra actual
+            currentPurchaseDetails = {
+                amountUsd: product.priceUsd.toFixed(2),
+                amountBs: priceBs,
+                name: `Tarjeta PSN $${product.amount} USD`
+            };
+
+            // 4. Mostrar el modal
+            paymentModal.classList.remove('hidden');
+        }
+        
+        // Nueva función para reportar el pago, crear el link de WhatsApp, y cerrar el modal
+        function reportPaymentAndClose() {
+            if (!currentPurchaseDetails) {
+                showMessage('Error: No hay detalles de compra activos. Por favor, selecciona un producto primero.', true);
+                closePaymentModal();
+                return;
+            }
+            
+            const { name, amountBs } = currentPurchaseDetails;
+            
+            // 1. Crear el mensaje de WhatsApp codificado
+            const whatsappMessage = `¡Hola! Acabo de realizar un Pago Móvil por la compra de la ${name}.%0A%0A*Monto Total (Bs.):* ${amountBs} Bs.%0A%0AResponda a este mensaje con mi código. Adjunto comprobante.`;
+            
+            // 2. Crear la URL de WhatsApp
+            const whatsappUrl = `https://wa.me/${VENDOR_WHATSAPP_NUMBER}?text=${whatsappMessage}`;
+            
+            // 3. Abrir WhatsApp en una nueva pestaña
+            window.open(whatsappUrl, '_blank');
+            
+            // 4. Mostrar mensaje de confirmación
+            showMessage(`Abriendo WhatsApp para reportar el pago de ${amountBs} Bs. ¡No olvides enviar el comprobante!`, false);
+            
+            // 5. Cerrar el modal
+            closePaymentModal();
+        }
+
+        // Función para cerrar el modal de pago
+        function closePaymentModal() {
+             paymentModal.classList.add('hidden');
+             currentPurchaseDetails = null; // Limpiar detalles de compra
+        }
+
+
+        // Inicializa la página cuando el DOM esté completamente cargado
+        document.addEventListener('DOMContentLoaded', () => {
+            // Inicializar el valor del input y el listener del botón
+            rateInput.value = exchangeRateBs.toFixed(2);
+            currentRateDisplay.textContent = `Tasa actual: ${exchangeRateBs.toFixed(2)} Bs. por 1 USD.`;
+            updateRateButton.addEventListener('click', updateExchangeRate);
+            
+            renderProducts();
+        });
+    </script>
+</body>
+</html>
+
+
